@@ -1,6 +1,8 @@
 // app/page.tsx
+import Link from "next/link"
+
 import { auth, signOut } from "@/lib/auth"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 
 export default async function Home() {
   const session = await auth()
@@ -12,6 +14,9 @@ export default async function Home() {
           <p className="text-sm text-muted-foreground">
             Signed in as {session.user?.email}
           </p>
+          <Link href="/community" className={buttonVariants()}>
+            커뮤니티 입장
+          </Link>
           <form
             action={async () => {
               "use server"
@@ -24,9 +29,9 @@ export default async function Home() {
           </form>
         </>
       ) : (
-        <a href="/login">
-          <Button>Sign in with Google</Button>
-        </a>
+        <Link href="/login" className={buttonVariants()}>
+          Sign in with Google
+        </Link>
       )}
     </main>
   )

@@ -16,6 +16,12 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       clientSecret: googleClientSecret,
     }),
   ],
+  callbacks: {
+    session({ session, user }) {
+      session.user.id = user.id
+      return session
+    },
+  },
   pages: {
     signIn: "/login",
     error: "/error",
