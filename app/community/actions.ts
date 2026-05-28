@@ -1,5 +1,6 @@
 "use server"
 
+import { Prisma } from "@prisma/client"
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 
@@ -61,27 +62,18 @@ export async function updatePost(
     return { error: validation.error }
   }
 
-  const post = await db.post.findUnique({
-    where: { id: postId },
-    select: { authorId: true },
-  })
-
-  if (!post) {
-    return { error: "게시글을 찾을 수 없습니다." }
-  }
-
-  if (post.authorId !== user.id) {
-    return { error: "이 게시글을 수정할 권한이 없습니다." }
-  }
-
-  await db.post.update({
-    where: { id: postId },
+  const result = await db.post.updateMany({
+    where: { id: postId, authorId: user.id },
     data: {
       title: validation.data.title,
       content: validation.data.content,
       category: validation.data.category,
     },
   })
+
+  if (result.count === 0) {
+    return { error: "게시글을 찾을 수 없거나 수정할 권한이 없습니다." }
+  }
 
   revalidatePath("/community")
   revalidatePath(`/community/${postId}`)
@@ -90,18 +82,13 @@ export async function updatePost(
 
 export async function deletePost(postId: string) {
   const user = await requireUser()
-  const post = await db.post.findUnique({
-    where: { id: postId },
-    select: { authorId: true },
+  const result = await db.post.deleteMany({
+    where: { id: postId, authorId: user.id },
   })
 
-  if (!post || post.authorId !== user.id) {
+  if (result.count === 0) {
     redirect(`/community/${postId}`)
   }
-
-  await db.post.delete({
-    where: { id: postId },
-  })
 
   revalidatePath("/community")
   redirect("/community")
@@ -128,13 +115,24 @@ export async function createComment(
     return { error: "게시글을 찾을 수 없습니다." }
   }
 
-  await db.comment.create({
-    data: {
-      content: validation.data.content,
-      postId,
-      authorId: user.id,
-    },
-  })
+  try {
+    await db.comment.create({
+      data: {
+        content: validation.data.content,
+        postId,
+        authorId: user.id,
+      },
+    })
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      (error.code === "P2003" || error.code === "P2025")
+    ) {
+      return { error: "게시글을 찾을 수 없습니다." }
+    }
+
+    throw error
+  }
 
   revalidatePath(`/community/${postId}`)
   return {}
@@ -152,28 +150,27 @@ export async function updateComment(
     return { error: validation.error }
   }
 
-  const comment = await db.comment.findUnique({
-    where: { id: commentId },
+  const comment = await db.comment.findFirst({
+    where: { id: commentId, authorId: user.id },
     select: {
-      authorId: true,
       postId: true,
     },
   })
 
   if (!comment) {
-    return { error: "댓글을 찾을 수 없습니다." }
+    return { error: "댓글을 찾을 수 없거나 수정할 권한이 없습니다." }
   }
 
-  if (comment.authorId !== user.id) {
-    return { error: "이 댓글을 수정할 권한이 없습니다." }
-  }
-
-  await db.comment.update({
-    where: { id: commentId },
+  const result = await db.comment.updateMany({
+    where: { id: commentId, authorId: user.id },
     data: {
       content: validation.data.content,
     },
   })
+
+  if (result.count === 0) {
+    return { error: "댓글을 찾을 수 없거나 수정할 권한이 없습니다." }
+  }
 
   revalidatePath(`/community/${comment.postId}`)
   return {}
@@ -181,21 +178,22 @@ export async function updateComment(
 
 export async function deleteComment(commentId: string) {
   const user = await requireUser()
-  const comment = await db.comment.findUnique({
-    where: { id: commentId },
+  const comment = await db.comment.findFirst({
+    where: { id: commentId, authorId: user.id },
     select: {
-      authorId: true,
       postId: true,
     },
   })
 
-  if (!comment || comment.authorId !== user.id) {
+  if (!comment) {
     return
   }
 
-  await db.comment.delete({
-    where: { id: commentId },
+  const result = await db.comment.deleteMany({
+    where: { id: commentId, authorId: user.id },
   })
 
-  revalidatePath(`/community/${comment.postId}`)
+  if (result.count > 0) {
+    revalidatePath(`/community/${comment.postId}`)
+  }
 }
