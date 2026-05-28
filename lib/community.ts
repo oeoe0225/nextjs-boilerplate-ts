@@ -106,6 +106,7 @@ export function formatDate(date: Date) {
     year: "numeric",
     month: "short",
     day: "numeric",
+    timeZone: "Asia/Seoul",
   }).format(date)
 }
 
