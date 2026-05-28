@@ -1,6 +1,6 @@
 "use client"
 
-import { PostCategory } from "@prisma/client"
+import type { PostCategory } from "@prisma/client"
 import { useActionState } from "react"
 
 import { Button } from "@/components/ui/button"
@@ -40,7 +40,7 @@ export function PostForm({
         <span className="text-sm font-medium">카테고리</span>
         <select
           name="category"
-          defaultValue={defaultValues?.category ?? PostCategory.FREE}
+          defaultValue={defaultValues?.category ?? CATEGORY_OPTIONS[0].value}
           className="h-9 w-full rounded-md border bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
           required
         >

@@ -1,4 +1,4 @@
-import { PostCategory } from "@prisma/client"
+import type { PostCategory } from "@prisma/client"
 
 export const COMMUNITY_POST_LIMIT = 30
 export const RECENT_COMMENT_LIMIT = 5
@@ -8,19 +8,19 @@ export const COMMENT_CONTENT_MAX_LENGTH = 2_000
 
 export const CATEGORY_OPTIONS = [
   {
-    value: PostCategory.FREE,
+    value: "FREE" as PostCategory,
     slug: "free",
     label: "자유게시판",
     description: "자유롭게 이야기를 나누는 공간",
   },
   {
-    value: PostCategory.QUESTION,
+    value: "QUESTION" as PostCategory,
     slug: "question",
     label: "질문게시판",
     description: "궁금한 것을 묻고 답하는 공간",
   },
   {
-    value: PostCategory.NOTICE,
+    value: "NOTICE" as PostCategory,
     slug: "notice",
     label: "공지사항",
     description: "중요한 소식을 확인하는 공간",
@@ -50,7 +50,7 @@ export function parseCategory(value: FormDataEntryValue | null) {
     return null
   }
 
-  return Object.values(PostCategory).includes(value as PostCategory)
+  return CATEGORY_OPTIONS.some((category) => category.value === value)
     ? (value as PostCategory)
     : null
 }

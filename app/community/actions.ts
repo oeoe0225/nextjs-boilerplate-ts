@@ -197,3 +197,27 @@ export async function deleteComment(commentId: string) {
     revalidatePath(`/community/${comment.postId}`)
   }
 }
+
+export async function incrementPostView(postId: string) {
+  await requireUser()
+
+  await db.post
+    .update({
+      where: { id: postId },
+      data: { viewCount: { increment: 1 } },
+      select: { id: true },
+    })
+    .catch((error: unknown) => {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2025"
+      ) {
+        return null
+      }
+
+      throw error
+    })
+
+  revalidatePath("/community")
+  revalidatePath(`/community/${postId}`)
+}

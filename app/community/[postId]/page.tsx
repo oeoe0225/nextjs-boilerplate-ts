@@ -1,4 +1,3 @@
-import { Prisma } from "@prisma/client"
 import { Edit, Eye, MessageCircle } from "lucide-react"
 import Link from "next/link"
 import { notFound, redirect } from "next/navigation"
@@ -23,6 +22,7 @@ import { CategoryNav } from "../_components/category-nav"
 import { CommentSection } from "../_components/comment-section"
 import { CommunityShell } from "../_components/community-shell"
 import { DeleteButton } from "../_components/delete-button"
+import { ViewRecorder } from "../_components/view-recorder"
 
 type PostDetailPageProps = {
   params: Promise<{
@@ -40,31 +40,19 @@ export default async function PostDetailPage({
   }
 
   const { postId } = await params
-  const post = await db.post
-    .update({
-      where: { id: postId },
-      data: { viewCount: { increment: 1 } },
-      include: {
-        author: { select: { name: true, email: true } },
-        comments: {
-          orderBy: { createdAt: "asc" },
-          include: {
-            author: { select: { name: true, email: true } },
-          },
+  const post = await db.post.findUnique({
+    where: { id: postId },
+    include: {
+      author: { select: { name: true, email: true } },
+      comments: {
+        orderBy: { createdAt: "asc" },
+        include: {
+          author: { select: { name: true, email: true } },
         },
-        _count: { select: { comments: true } },
       },
-    })
-    .catch((error: unknown) => {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === "P2025"
-      ) {
-        return null
-      }
-
-      throw error
-    })
+      _count: { select: { comments: true } },
+    },
+  })
 
   if (!post) {
     notFound()
@@ -78,6 +66,7 @@ export default async function PostDetailPage({
       description="게시글을 읽고 댓글을 남겨보세요."
       sidebar={<CategoryNav activeCategory={post.category} />}
     >
+      <ViewRecorder postId={post.id} />
       <article className="space-y-4 rounded-lg border bg-background p-5">
         <header className="space-y-3">
           <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
