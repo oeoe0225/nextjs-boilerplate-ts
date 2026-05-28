@@ -1,7 +1,8 @@
 import Link from "next/link"
 import type { ReactNode } from "react"
 
-import { Button } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 
 type CommunityShellProps = {
   title: string
@@ -37,8 +38,11 @@ export function CommunityShell({
                 </p>
               ) : null}
             </div>
-            <Link href="/community/new" className="shrink-0">
-              <Button>글쓰기</Button>
+            <Link
+              href="/community/new"
+              className={cn(buttonVariants(), "shrink-0")}
+            >
+              글쓰기
             </Link>
           </div>
 

@@ -64,6 +64,7 @@ export function CommentSection({
         ) : null}
         <textarea
           name="content"
+          aria-label="댓글 내용"
           rows={3}
           maxLength={2000}
           className="w-full resize-y rounded-md border bg-background px-3 py-2 text-sm leading-6 outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -120,8 +121,10 @@ function CommentRow({
   return (
     <div className="space-y-2 py-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="text-sm">
-          <span className="font-medium">{getDisplayName(comment.author)}</span>
+        <div className="min-w-0 text-sm">
+          <span className="inline-block max-w-full break-words font-medium">
+            {getDisplayName(comment.author)}
+          </span>
           <span className="ml-2 text-muted-foreground">
             {formatDate(comment.createdAt)}
           </span>
@@ -154,6 +157,7 @@ function CommentRow({
           ) : null}
           <textarea
             name="content"
+            aria-label="댓글 수정 내용"
             defaultValue={comment.content}
             rows={3}
             maxLength={2000}
@@ -165,7 +169,7 @@ function CommentRow({
           </Button>
         </form>
       ) : (
-        <p className="whitespace-pre-wrap text-sm leading-6">
+        <p className="whitespace-pre-wrap break-words text-sm leading-6">
           {comment.content}
         </p>
       )}

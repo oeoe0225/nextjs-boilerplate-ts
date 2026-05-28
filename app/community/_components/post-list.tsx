@@ -49,14 +49,16 @@ export function PostList({ posts }: PostListProps) {
             <span className="rounded-md bg-muted px-2 py-1 text-foreground">
               {getCategoryLabel(post.category)}
             </span>
-            <span>{getDisplayName(post.author)}</span>
+            <span className="min-w-0 max-w-full break-words">
+              {getDisplayName(post.author)}
+            </span>
             <span>{formatDate(post.createdAt)}</span>
           </div>
 
-          <h2 className="mt-3 line-clamp-1 text-base font-medium">
+          <h2 className="mt-3 line-clamp-1 break-words text-base font-medium">
             {post.title}
           </h2>
-          <p className="mt-1 line-clamp-2 text-sm leading-6 text-muted-foreground">
+          <p className="mt-1 line-clamp-2 break-words text-sm leading-6 text-muted-foreground">
             {post.content}
           </p>
 
